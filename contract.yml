@@ -78,11 +78,11 @@ container_version: "v1"
 #     "https://ghcr.io/v2/tamatebako/tpkg-builder-<triplet>/manifests/<tag>" | grep -i docker-content-digest
 container_digests:
   tpkg-builder-x86_64-linux-gnu:
-    amd64: "sha256:76d9822a4cdeb63d1b4081161c76a511ac50ecf40efd7c9820fe18c07225193d"
+    amd64: "sha256:b032088228c6aa3e81efe13f118e3d460a91da9105e68444a765db3535b0a0af"
   tpkg-builder-x86_64-linux-musl:
-    amd64: "sha256:92b952976a36c7ef6cde9a0609549e0dbb3ef304cd79bf4caef3c19f9cb1b185"
+    amd64: "sha256:be5658bd46a384fda7ee52fa3ea089eab552d5ae7d511fd7b2278fa954152dde"
   tpkg-builder-aarch64-linux-musl:
-    arm64: "sha256:a3461eb41f5f9f6eeb79536da92ac0d4de09c14703bbb9290789418f7bc0cffb"
+    arm64: "sha256:d230c4993b65bff3e9f95cda3eda03b6d71f2fa56e91d0de87aecf3a1d0da86f"
 
 # The published link-unit pin: the tamatebako/tebako release whose
 # prebuilt link unit (the spec-17 driver + scoped tfs + the native
