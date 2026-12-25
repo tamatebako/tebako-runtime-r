@@ -60,6 +60,25 @@ payloads:
         sha256: e0e22a9ab4c64bbbd94a672ea13bb6d93a747e16f3f20e9092c9de92c7c0ccd6
     release:
       ref: tfs:github:tamatebako/tebako-runtime-r:v0.1.1
+  - version: 4.6.2-0.1.2
+    platforms:
+      aarch64-linux-musl:
+        artifact: tebako-runtime-0.1.2-r-4.6.2-linux-musl-arm64.tfs
+        sha256: ee2a868f56abb3da5bc14caa3b591d383ee09e017bd780fb02571a155a8fe4dd
+      aarch64-macos:
+        artifact: tebako-runtime-0.1.2-r-4.6.2-macos-arm64.tfs
+        sha256: 96733f4b02222fe6bfe3cd628e34908b50480112201192fa713791cc26fcb9ec
+      x86_64-linux-gnu:
+        artifact: tebako-runtime-0.1.2-r-4.6.2-linux-gnu-x86_64.tfs
+        sha256: 991c4976735dc2a01b0c5138d526c04f2854dfb11f58581b631b8fedcd7350df
+      x86_64-linux-musl:
+        artifact: tebako-runtime-0.1.2-r-4.6.2-linux-musl-x86_64.tfs
+        sha256: f909063e973ac64f671c5ebf9cc547e4d23b6aa6aef3199e690485357c1207f7
+      x86_64-macos:
+        artifact: tebako-runtime-0.1.2-r-4.6.2-macos-x86_64.tfs
+        sha256: 050455b00900bb959841047487468866c3ab266b7a856e450f014c601d1faec2
+    release:
+      ref: tfs:github:tamatebako/tebako-runtime-r:v0.1.2
   engine: r
   implementation: r
-  default: 4.6.2-0.1.1
+  default: 4.6.2-0.1.2
