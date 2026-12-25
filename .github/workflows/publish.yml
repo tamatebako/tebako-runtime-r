@@ -318,6 +318,46 @@ jobs:
           fi
           [ -z "$failed" ] && [ -z "$audit_failed" ]
 
+      # tamatebako/tebako#1323's gate, so the retired practice cannot come
+      # back: the release IS the index (its published asset listing plus
+      # the per-package shards). No published release may carry a legacy
+      # monolith (manifest.json, SHA256SUMS, SHA256SUMS.txt); every
+      # payload/document asset owes its write-once `<asset>.sha256`
+      # sidecar; and on a signing-enabled line every served name (assets,
+      # sidecars, shards) owes its detached `.asc` (spec 09 §5, spec 13 §2a).
+      - name: Gate — no monoliths, every asset self-describing
+        if: ${{ !inputs.registry_only }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEBAKO_VERSION: ${{ inputs.registry_only && inputs.registry_version || (needs.linux-gnu.outputs.tebako_version || needs.linux-musl.outputs.tebako_version || needs.macos.outputs.tebako_version) }}
+          TEBAKO_RELEASE_SIGNING_ENABLED: ${{ vars.TEBAKO_RELEASE_SIGNING_ENABLED }}
+        run: |
+          set -euo pipefail
+          [ -n "$TEBAKO_VERSION" ] || { echo "::error::the gate needs the release version"; exit 1; }
+          assets="$RUNNER_TEMP/assets.txt"
+          gh release view "v${TEBAKO_VERSION}" --repo "$GITHUB_REPOSITORY" \
+            --json assets --jq '.assets[].name' | sort > "$assets"
+          failed=0
+          for forbidden in manifest.json SHA256SUMS SHA256SUMS.txt; do
+            if grep -Fxq "$forbidden" "$assets"; then
+              echo "::error::$forbidden is a retired monolith — never a release asset (spec 13 §2a)"
+              failed=1
+            fi
+          done
+          while IFS= read -r name; do
+            case "$name" in *.asc) continue ;; esac
+            if [ "${TEBAKO_RELEASE_SIGNING_ENABLED:-}" = "true" ] && ! grep -Fxq "$name.asc" "$assets"; then
+              echo "::error::$name carries no detached .asc — signing is armed (spec 09 §5)"
+              failed=1
+            fi
+            case "$name" in *.sha256|*.manifest.json) continue ;; esac
+            if ! grep -Fxq "$name.sha256" "$assets"; then
+              echo "::error::$name carries no .sha256 sidecar — every published asset must be self-describing"
+              failed=1
+            fi
+          done < "$assets"
+          [ "$failed" = "0" ]
+
       # The registry mirror (spec 04 §2): rendered from the release's own
       # shards — the write-once per-leg metadata units, ground truth —
       # never from a job's local knowledge. One tebako version per
