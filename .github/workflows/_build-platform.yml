@@ -456,10 +456,25 @@ jobs:
       # docs/build-chain.md's in-leg provisioning note.
       - name: Provision the Fortran toolchain (macos)
         if: matrix.os == 'macos'
+        env:
+          # Homebrew's auto-update stalls hosted runners for tens of
+          # minutes; a bottle install is bounded and fails fast when the
+          # image has no bottle instead of starting a source build.
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+          HOMEBREW_NO_ENV_HINTS: "1"
         run: |
-          set -e
+          set -euo pipefail
           for i in 1 2 3; do
-            brew install gcc && break || { [ "$i" -lt 3 ] && sleep 20; }
+            if perl -e 'alarm shift; exec @ARGV' 900 \
+                 brew install --force-bottle gcc; then
+              break
+            fi
+            if [ "$i" -eq 3 ]; then
+              echo "::error::Homebrew gcc bottle install failed after 3 attempts" >&2
+              exit 1
+            fi
+            sleep 20
           done
           gfortran --version | head -1
 

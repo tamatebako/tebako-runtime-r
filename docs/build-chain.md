@@ -147,8 +147,10 @@ macOS legs are runner-native. Each leg's provisioning:
 - **macos** (`macos-15-intel`, `macos-15`): runner-native, no
   container. The toolchain is the runner image's Command Line Tools
   (Apple clang) plus Homebrew's **gcc** formula — the image carries no
-  gcc by default, so the leg installs it in-leg (`brew install gcc`,
-  bounded retry); gfortran and its static archives (`libgfortran.a`,
+  gcc by default, so the leg installs it in-leg (`brew install
+  --force-bottle gcc` with `HOMEBREW_NO_AUTO_UPDATE=1` and a 15-minute
+  per-attempt alarm bound, bounded retry — a missing bottle fails fast
+  rather than starting a source build that stalls the leg); gfortran and its static archives (`libgfortran.a`,
   `libquadmath.a`, `libgcc.a`) come from there, located through
   `gfortran -print-file-name`, never a hardcoded Cellar path. The
   `MACOSX_DEPLOYMENT_TARGET` floor is contract.yml's
