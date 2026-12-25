@@ -6,7 +6,7 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
 title: tebako-runtime-r bootstrap <-> runtime contract
 type: object
-required: [contract_version, container_version, container_digests, link_unit_release, macos_deployment_target, release_tooling, r]
+required: [contract_version, container_version, container_digests, link_unit_release, macos_deployment_target, macos_gfortran, release_tooling, r]
 additionalProperties: false
 properties:
   contract_version:
@@ -41,6 +41,30 @@ properties:
     # (tebako-runtime-python#81).
     pattern: '^\d+\.\d+$'
     description: the macOS support floor for the macOS legs (MACOSX_DEPLOYMENT_TARGET), uniform across arches and asserted at the provenance gate
+  macos_gfortran:
+    type: object
+    required: [release, url_base, sha256]
+    additionalProperties: false
+    properties:
+      release:
+        type: string
+        description: the fxcoudert/gfortran-for-macOS release tag whose prebuilt DMG the macOS legs install
+      url_base:
+        type: string
+        pattern: '^https://github\.com/fxcoudert/gfortran-for-macOS/releases/download/[^/]+$'
+        description: the release download base the per-arch DMG file name appends to
+      sha256:
+        type: object
+        required: [x86_64, arm64]
+        additionalProperties: false
+        properties:
+          x86_64:
+            type: string
+            pattern: '^[0-9a-f]{64}$'
+          arm64:
+            type: string
+            pattern: '^[0-9a-f]{64}$'
+    description: the prebuilt GNU Fortran DMG pin per macOS arch (Homebrew publishes no gcc bottle for macOS 15 Intel)
   release_tooling:
     type: string
     pattern: '^v\d+\.\d+\.\d+$'

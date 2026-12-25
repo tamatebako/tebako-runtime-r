@@ -78,11 +78,11 @@ container_version: "v1"
 #     "https://ghcr.io/v2/tamatebako/tpkg-builder-<triplet>/manifests/<tag>" | grep -i docker-content-digest
 container_digests:
   tpkg-builder-x86_64-linux-gnu:
-    amd64: "sha256:76d9822a4cdeb63d1b4081161c76a511ac50ecf40efd7c9820fe18c07225193d"
+    amd64: "sha256:b032088228c6aa3e81efe13f118e3d460a91da9105e68444a765db3535b0a0af"
   tpkg-builder-x86_64-linux-musl:
-    amd64: "sha256:92b952976a36c7ef6cde9a0609549e0dbb3ef304cd79bf4caef3c19f9cb1b185"
+    amd64: "sha256:be5658bd46a384fda7ee52fa3ea089eab552d5ae7d511fd7b2278fa954152dde"
   tpkg-builder-aarch64-linux-musl:
-    arm64: "sha256:a3461eb41f5f9f6eeb79536da92ac0d4de09c14703bbb9290789418f7bc0cffb"
+    arm64: "sha256:d230c4993b65bff3e9f95cda3eda03b6d71f2fa56e91d0de87aecf3a1d0da86f"
 
 # The published link-unit pin: the tamatebako/tebako release whose
 # prebuilt link unit (the spec-17 driver + scoped tfs + the native
@@ -100,7 +100,7 @@ container_digests:
 # v2.8.66's forward is the syscall INSTRUCTION itself (no libc symbol, no
 # allocation, no loader lock), the fix whose absence wedged the gnu legs
 # at first intercepted call. Contract unchanged (2).
-link_unit_release: "v2.8.66"
+link_unit_release: "v2.8.109"
 
 # The macOS support floor stamped into the exe's LC_BUILD_VERSION minos
 # (MACOSX_DEPLOYMENT_TARGET through RBuild#floor_env): a product
@@ -109,6 +109,22 @@ link_unit_release: "v2.8.66"
 # (tebako-runtime-python#81). Uniform across both macOS arches; the
 # provenance gate asserts the recorded minos equals this pin.
 macos_deployment_target: "14.0"
+
+# The macOS Fortran toolchain pin: fxcoudert's prebuilt GNU Fortran 14.2
+# (GCC) DMG for Sequoia, one per arch. Homebrew publishes no gcc bottle
+# for macOS 15 on Intel (Tier 3): `brew install gcc` there either refuses
+# the bottle or starts a multi-hour source build, so the macOS legs
+# install this pinned DMG instead and verify its sha256 before mounting.
+# The package installs to /usr/local/gfortran and creates the
+# /usr/local/bin/gfortran symlink; the static archives (libgfortran.a,
+# libquadmath.a, libgcc.a) are still located through
+# `gfortran -print-file-name`, never a hardcoded install path.
+macos_gfortran:
+  release: "14.2-sequoia"
+  url_base: "https://github.com/fxcoudert/gfortran-for-macOS/releases/download/14.2-sequoia"
+  sha256:
+    x86_64: "5eaea46223158b526fd43528765b1eeebfef7d6969d4e7f625063df47b72b8eb"
+    arm64: "7751f333e0d2a3fb68923f6cdceedf61ac133cb81ffeb022c0496acae65709c6"
 
 # The release machinery's pin: the tamatebako/tebako-release-tooling tag
 # the Gemfile consumes (the single owner of the publish/sign/audit

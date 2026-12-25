@@ -146,11 +146,16 @@ macOS legs are runner-native. Each leg's provisioning:
   `-lquadmath` (RBuild's `quadmath_static?`).
 - **macos** (`macos-15-intel`, `macos-15`): runner-native, no
   container. The toolchain is the runner image's Command Line Tools
-  (Apple clang) plus Homebrew's **gcc** formula — the image carries no
-  gcc by default, so the leg installs it in-leg (`brew install gcc`,
-  bounded retry); gfortran and its static archives (`libgfortran.a`,
-  `libquadmath.a`, `libgcc.a`) come from there, located through
-  `gfortran -print-file-name`, never a hardcoded Cellar path. The
+  (Apple clang) plus **GNU Fortran 14.2** from
+  `contract.yml`'s `macos_gfortran` pin — fxcoudert's prebuilt
+  Sequoia DMG for the leg's arch, sha256-verified before mounting and
+  installed to `/usr/local/gfortran` with its `/usr/local/bin/gfortran`
+  symlink. Homebrew publishes no gcc bottle for macOS 15 on Intel (a
+  Tier 3 configuration), so `brew install gcc` there either refuses the
+  bottle or starts a multi-hour source build; the pinned DMG is the
+  bounded alternative. gfortran's static archives (`libgfortran.a`,
+  `libquadmath.a`, `libgcc.a`) come from the install, located through
+  `gfortran -print-file-name`, never a hardcoded install path. The
   `MACOSX_DEPLOYMENT_TARGET` floor is contract.yml's
   `macos_deployment_target` pin, exported over the WHOLE build
   (configure probes, the deps stage, the final link) — unpinned, the

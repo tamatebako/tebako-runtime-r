@@ -448,19 +448,33 @@ jobs:
               uid=$(stat -c %u /mnt/w/contract.yml); gid=$(stat -c %g /mnt/w/contract.yml)
               chown -R "$uid:$gid" /mnt/w/.build /mnt/w/runtime-packages 2>/dev/null || true'
 
-      # The macos legs provision the Fortran toolchain runner-native:
-      # the runner image's Homebrew carries no gcc formula by default,
-      # and R's internal LAPACK is Fortran — the exe carries
+      # The macos legs provision the Fortran toolchain runner-native from
+      # contract.yml's macos_gfortran pin (fxcoudert's prebuilt GNU
+      # Fortran 14.2 DMG): Homebrew publishes no gcc bottle for macOS 15
+      # on Intel, where `brew install gcc` hangs in a source build. R's
+      # internal LAPACK is Fortran — the exe carries
       # libgfortran/libquadmath/libgcc statically (r_build.rb's
       # STATIC_ARCHIVES_DARWIN, located via gfortran -print-file-name).
       # docs/build-chain.md's in-leg provisioning note.
       - name: Provision the Fortran toolchain (macos)
         if: matrix.os == 'macos'
         run: |
-          set -e
-          for i in 1 2 3; do
-            brew install gcc && break || { [ "$i" -lt 3 ] && sleep 20; }
-          done
+          set -euo pipefail
+          eval "$(ruby -ryaml -e '
+            c = YAML.load_file("contract.yml")["macos_gfortran"]
+            base = c["url_base"]
+            sums = c["sha256"]
+            arch = RUBY_PLATFORM.include?("arm64") ? "arm64" : "x86_64"
+            asset = arch == "arm64" ? "gfortran-14.2-ARM-Sequoia.dmg" : "gfortran-14.2-Intel-Sequoia.dmg"
+            puts "GF_URL=#{base}/#{asset}"
+            puts "GF_SHA256=#{sums[arch]}"
+          ')"
+          curl -fsSL -o "$RUNNER_TEMP/gfortran.dmg" "$GF_URL"
+          echo "$GF_SHA256  $RUNNER_TEMP/gfortran.dmg" | shasum -a 256 -c -
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$RUNNER_TEMP/gfortran.dmg" >/dev/null
+          sudo installer -pkg "$mnt/gfortran.pkg" -target /
+          hdiutil detach "$mnt" >/dev/null
           gfortran --version | head -1
 
       - name: Build the runtime (macos)
