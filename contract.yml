@@ -110,6 +110,22 @@ link_unit_release: "v2.8.109"
 # provenance gate asserts the recorded minos equals this pin.
 macos_deployment_target: "14.0"
 
+# The macOS Fortran toolchain pin: fxcoudert's prebuilt GNU Fortran 14.2
+# (GCC) DMG for Sequoia, one per arch. Homebrew publishes no gcc bottle
+# for macOS 15 on Intel (Tier 3): `brew install gcc` there either refuses
+# the bottle or starts a multi-hour source build, so the macOS legs
+# install this pinned DMG instead and verify its sha256 before mounting.
+# The package installs to /usr/local/gfortran and creates the
+# /usr/local/bin/gfortran symlink; the static archives (libgfortran.a,
+# libquadmath.a, libgcc.a) are still located through
+# `gfortran -print-file-name`, never a hardcoded install path.
+macos_gfortran:
+  release: "14.2-sequoia"
+  url_base: "https://github.com/fxcoudert/gfortran-for-macOS/releases/download/14.2-sequoia"
+  sha256:
+    x86_64: "5eaea46223158b526fd43528765b1eeebfef7d6969d4e7f625063df47b72b8eb"
+    arm64: "7751f333e0d2a3fb68923f6cdceedf61ac133cb81ffeb022c0496acae65709c6"
+
 # The release machinery's pin: the tamatebako/tebako-release-tooling tag
 # the Gemfile consumes (the single owner of the publish/sign/audit
 # machinery — ecosystem invariant 10), exercised by
