@@ -100,7 +100,7 @@ container_digests:
 # v2.8.66's forward is the syscall INSTRUCTION itself (no libc symbol, no
 # allocation, no loader lock), the fix whose absence wedged the gnu legs
 # at first intercepted call. Contract unchanged (2).
-link_unit_release: "v2.8.109"
+link_unit_release: "v2.8.110"
 
 # The macOS support floor stamped into the exe's LC_BUILD_VERSION minos
 # (MACOSX_DEPLOYMENT_TARGET through RBuild#floor_env): a product
