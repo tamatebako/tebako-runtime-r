@@ -60,7 +60,9 @@ coordinator — never dispatched directly:
    publish concurrently with zero rendezvous (spec 13 §2a's
    de-rendezvous); a publish-layer failure re-runs as a minutes-long
    download + upload, never a rebuild. Runs only when the caller asked
-   for `publish`.
+   for `publish`. The shard's additive `capabilities` array (spec 13
+   §2a, tebako#1347) is declared by `scripts/release_adapter.rb`: `musl`
+   on the musl legs only (R ships no JIT).
 6. **verify** — the terminal aggregate and the branch-protection gate.
    The build legs are a dynamic matrix whose check names shift with the
    catalog, so protection pins this job's stable check name; on publish
