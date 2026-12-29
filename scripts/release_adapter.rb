@@ -40,6 +40,15 @@ require "tebako_r_builder"
 # rule; nothing here re-derives a name or a grammar). R ships no flavor
 # lines and no DLL facet, so the defaults carry those axes.
 class RReleaseAdapter < TebakoRelease::Adapter
+  # The additive capabilities line of a manifest entry (spec 13 §2a,
+  # tebako#1347). Fixed vocabulary only: R ships no JIT (its bytecode
+  # evaluator is not a JIT), so the only capability a leg can declare is
+  # `musl` on the musl libc legs.
+  def capabilities(version:, platform_id:)
+    _ = version
+    platform_id.include?("musl") ? ["musl"] : []
+  end
+
   # The package-name grammar's version capture (x.y.z — plain; flavor
   # lines, when a census demands one, ride RVersion's grammar).
   # LINE_GRAMMAR_SOURCE, never LINE_PATTERN.source: the gem's parse
