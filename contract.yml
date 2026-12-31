@@ -135,7 +135,12 @@ macos_gfortran:
 # so an exec-cache runtime (this factory's shape) is no longer demanded
 # a .dll facet it never publishes (tebako-runtime-julia's first v0.1.0
 # publish, run 45169138993, died on the unconditional expectation).
-release_tooling: "v0.5.3"
+# v0.7.1: the signer probes the resolved tebako-pkg before signing — a
+# candidate that cannot sign (the v2.8.112 passphrase-missing regression)
+# is skipped loudly and the walk continues to the previous complete release;
+# TEBAKO_SIGNER_VERSION / contract signer_version pins one signer
+# (tamatebako/tebako-release#43/#44).
+release_tooling: "v0.7.1"
 
 # The R version catalog this factory builds (and will publish, once the
 # publish increment lands). The SOURCE PINS (url/sha256 per version) live
